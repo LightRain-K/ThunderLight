@@ -3,9 +3,9 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.example.thunderlight2",
+      "package_name": "space.thuderlight.app",
       "sha256_cert_fingerprints": [
-        "E7:7F:12:CC:0D:82:57:DE:AD:80:62:EC:C4:04:27:E7:20:5D:4E:18:A4:87:A0:08:6F:87:A4:BE:BB:4C:CA:63"
+        "D1:D7:65:02:19:AF:E4:65:4B:4D:20:D3:25:C7:4C:DE:39:F6:CD:60:2C:C8:03:3A:91:B9:BB:FC:AD:B9:9A:28"
       ]
     }
   }

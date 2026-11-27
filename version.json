@@ -1,13 +1,14 @@
 {
-  "version_name": "1.1",
-  "version_code": 1,
-  "url": "https://thuderlight.online/download/thunderlight.apk",
+  "version_name": "1.0.1",
+  "version_code": 3,
+  "url": "https://github.com/LightRain-K/ThunderLight/releases/download/V1/ThunderLight-1.0.1-v3.apk",
+  "size": 54696737,
+  "sha256": "CC29D873B83E700053BAB34630FDD21BD288C42A0A8E3C7A183A63DB4456C430",
+  "released": "2026-11-27",
   "mandatory": false,
   "changelog": [
-    "Голосовые сообщения, закреплённые и исчезающие сообщения",
-    "«Избранное» и пересылка в один клик",
-    "Экспорт и импорт ключей по PIN",
-    "Ссылки на профили, группы и каналы",
-    "Обновление приложения прямо из ThunderLight"
+    "Профиль и редактирование профиля работают без Firebase",
+    "Переход в чаты больше не ждёт Firebase-мост",
+    "Исправлена фоновая очистка медиа без Firebase"
   ]
 }

@@ -33,15 +33,20 @@
         return;
     }
 
-    var deepLink = "thunderlight://" + type + "/" + encodeURIComponent(id);
+    // Групповые ссылки могут нести ключ группы. Без него участник
+    // попадёт в чат, но не сможет расшифровать историю.
+    var groupKey = type === "g" ? (params.get("k") || "") : "";
+    var query = groupKey ? "?k=" + encodeURIComponent(groupKey) : "";
+
+    var deepLink = "thunderlight://" + type + "/" + encodeURIComponent(id) + query;
     var downloadUrl = "/download/?from=link";
     var isAndroid = /Android/i.test(navigator.userAgent || "");
     var isChrome = /Chrome|CriOS/i.test(navigator.userAgent || "");
 
     // Chrome понимает intent:// и сам откроет приложение,
     // а при его отсутствии перейдёт по browser_fallback_url.
-    var intentUrl = "intent://" + type + "/" + encodeURIComponent(id) +
-        "#Intent;scheme=thunderlight;package=com.example.thunderlight2;" +
+    var intentUrl = "intent://" + type + "/" + encodeURIComponent(id) + query +
+        "#Intent;scheme=thunderlight;package=space.thuderlight.app;" +
         "S.browser_fallback_url=" + encodeURIComponent(downloadUrl) + ";end";
 
     var launchUrl = isAndroid ? intentUrl : deepLink;
