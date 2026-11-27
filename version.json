@@ -1,14 +1,15 @@
 {
-  "version_name": "1.0.1",
-  "version_code": 3,
-  "url": "https://github.com/LightRain-K/ThunderLight/releases/download/V1/ThunderLight-1.0.1-v3.apk",
+  "version_name": "1.0.2",
+  "version_code": 4,
+  "url": "https://github.com/LightRain-K/ThunderLight/releases/download/V1/ThunderLight-1.0.2-v4.apk",
   "size": 54696737,
-  "sha256": "CC29D873B83E700053BAB34630FDD21BD288C42A0A8E3C7A183A63DB4456C430",
+  "sha256": "FFD35A577309E3CBA9484FAE49228CB20468590AB1025FCB61F6369587D41B15",
   "released": "2026-11-27",
   "mandatory": false,
   "changelog": [
-    "Профиль и редактирование профиля работают без Firebase",
-    "Переход в чаты больше не ждёт Firebase-мост",
-    "Исправлена фоновая очистка медиа без Firebase"
+    "Исправлены звонки: TURN снова работает после истечения access-токена",
+    "WebSocket обновляет токен перед переподключением — входящие звонки и сообщения не теряются",
+    "Аудиозвонок больше не требует разрешение на камеру",
+    "Экраны звонков не зависят от Firebase в native-режиме"
   ]
 }
