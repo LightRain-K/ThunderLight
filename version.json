@@ -1,16 +1,15 @@
 {
-  "version_name": "1.0.4",
-  "version_code": 6,
-  "url": "https://github.com/LightRain-K/ThunderLight/releases/download/V1/ThunderLight-1.0.4-v6.apk",
-  "size": 51027105,
-  "sha256": "7233CFAF1B10655B86CBACA0CE6826B0262FD80991B7FD0EA744F7D1F876416F",
+  "version_name": "1.0.5",
+  "version_code": 7,
+  "url": "https://github.com/LightRain-K/ThunderLight/releases/download/V1/ThunderLight-1.0.5-v7.apk",
+  "size": 51174753,
+  "sha256": "0BCA91119F9EF14CCDF674115F758D2F86ABD86D71A6F15F0842DC0351A5AE6E",
   "released": "2026-11-27",
   "mandatory": false,
   "changelog": [
-    "Таймаут звонка: 30 секунд без ответа — звонок завершается",
-    "В чате появляется запись о звонке: пропущен, отклонён, отменён или длительность",
-    "Плашка «Идёт звонок · 00:42» в открытом чате, нажатие возвращает на экран звонка",
-    "Запись о звонке шифруется ключом чата и не показывает отдельное уведомление",
-    "Входящий звонок сам прекращает звонить, если вызывающий пропал"
+    "Токены и сессия хранятся в EncryptedSharedPreferences с ключом Android Keystore",
+    "Локальный отчёт о падении с отправкой на почту по желанию",
+    "Мониторинг API, сайта и TURN на сервере каждые 5 минут",
+    "Старые данные сессии автоматически переносятся и стираются"
   ]
 }
