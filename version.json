@@ -1,15 +1,16 @@
 {
-  "version_name": "1.0.5",
-  "version_code": 7,
-  "url": "https://github.com/LightRain-K/ThunderLight/releases/download/V1/ThunderLight-1.0.5-v7.apk",
-  "size": 51174753,
-  "sha256": "0BCA91119F9EF14CCDF674115F758D2F86ABD86D71A6F15F0842DC0351A5AE6E",
-  "released": "2026-11-27",
+  "version_name": "1.0.16",
+  "version_code": 18,
+  "url": "https://github.com/LightRain-K/ThunderLight/releases/download/V1/ThunderLight-1.0.16-v19.apk",
+  "size": 51177254,
+  "sha256": "884131AA3058E53F84AE22A979EEB8DA91608F8F24F99161E32D5DAB28B14D32",
+  "released": "2026-12-01",
   "mandatory": false,
   "changelog": [
-    "Токены и сессия хранятся в EncryptedSharedPreferences с ключом Android Keystore",
-    "Локальный отчёт о падении с отправкой на почту по желанию",
-    "Мониторинг API, сайта и TURN на сервере каждые 5 минут",
-    "Старые данные сессии автоматически переносятся и стираются"
+    "Звонки: исправлено «иногда не соединяется» — SDP и ICE-кандидаты больше не теряются при старте звонка",
+    "Видео: адаптация качества больше не разгоняет битрейт на слабой сети, а снижает его",
+    "Уведомление входящего звонка исчезает после ответа, отказа или таймаута",
+    "Исправлено падение приложения при снижении качества видео",
+    "Улучшена диагностика ICE и стабильность видеозвонков"
   ]
 }
