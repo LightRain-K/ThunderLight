@@ -4,27 +4,37 @@ on:
   push:
     branches: [ main ]
 
+# Токену GitHub не нужны права на запись: деплой идёт по SSH.
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          # Не писать GITHUB_TOKEN в .git/config: иначе он уезжает на сервер.
+          persist-credentials: false
 
       - name: Deploy to VPS via SSH
         uses: easingthemes/ssh-deploy@main
         with:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          ARGS: "-rlgoDzvc -i --delete"
+          # .git и .github не публикуем; --delete-excluded убирает их и с сервера.
+          ARGS: "-rlgoDzvc -i --delete --delete-excluded --exclude=.git --exclude=.github"
           SOURCE: "./"
           REMOTE_HOST: ${{ secrets.VPS_HOST }}
           REMOTE_USER: ${{ secrets.VPS_USER }}
           TARGET: "/var/www/thunderlight"
 
-      - name: Reload Nginx
+      - name: Remove VCS metadata and reload Nginx
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: sudo systemctl reload nginx
+          script: |
+            sudo rm -rf /var/www/thunderlight/.git /var/www/thunderlight/.github
+            sudo systemctl reload nginx
