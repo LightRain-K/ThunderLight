@@ -61,17 +61,34 @@
         }
         .cta h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); margin: 0 0 10px; }
         .cta p { color: var(--gray-light); margin: 0 0 22px; }
-        .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-        .status-card { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: var(--radius); background: rgba(15,23,42,0.7); border: 1px solid var(--border); }
-        .status-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-        .status-name { font-weight: 800; font-size: 1.05rem; }
+        .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+        .status-summary { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+        .status-summary span { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px; background: rgba(15,23,42,0.7); border: 1px solid var(--border); color: var(--gray-light); font-size: 0.82rem; }
+        .status-summary strong { color: var(--light); }
+        .status-card { display: flex; flex-direction: column; gap: 12px; padding: 22px; border-radius: var(--radius); background: linear-gradient(160deg, rgba(79,70,229,0.16), rgba(15,23,42,0.88) 55%); border: 1px solid var(--border); transition: var(--transition); }
+        .status-card:hover { transform: translateY(-3px); border-color: rgba(129,140,248,0.5); }
+        .status-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .status-name { font-weight: 800; font-size: 1.08rem; }
         .status-sub { color: var(--gray); font-size: 0.82rem; }
         .status-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
         .status-pill.ok { background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
         .status-pill.bad { background: rgba(239,68,68,0.12); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
         .status-pill.na { background: rgba(148,163,184,0.12); color: var(--gray-light); border: 1px solid rgba(148,163,184,0.3); }
         .status-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-        .status-meta { color: var(--gray-light); font-size: 0.82rem; margin-top: 4px; }
+        .status-big { display: flex; align-items: baseline; gap: 10px; }
+        .status-uptime { font-size: 2rem; font-weight: 800; line-height: 1; background: linear-gradient(135deg, #818cf8, #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .status-uptime-label { color: var(--gray); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .status-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .status-metric { padding: 10px 12px; border-radius: 10px; background: rgba(2,6,23,0.45); border: 1px solid var(--border); }
+        .status-metric span { display: block; font-size: 0.72rem; color: var(--gray); }
+        .status-metric strong { font-size: 0.98rem; color: var(--light); }
+        .mini-bars { display: flex; align-items: flex-end; gap: 2px; height: 34px; }
+        .mini-bar { flex: 1; min-width: 3px; border-radius: 2px; background: rgba(148,163,184,0.18); }
+        .mini-bar.ok { background: #10b981; }
+        .mini-bar.warn { background: #f59e0b; }
+        .mini-bar.down { background: #ef4444; }
+        .mini-legend { display: flex; justify-content: space-between; color: var(--gray); font-size: 0.7rem; margin-top: -4px; }
+        .status-meta { color: var(--gray-light); font-size: 0.8rem; }
     </style>
 </head>
 <body>
@@ -252,6 +269,9 @@
             <h2 class="section-title">Серверы онлайн</h2>
             <p class="section-sub">Проверяем доступность каждую минуту — аптайм считается по реальным замерам.</p>
         </div>
+        <div class="status-summary" id="statusSummary">
+            <span>Загружаем статус серверов…</span>
+        </div>
         <div class="status-grid" id="statusWidget">
             <div class="status-card"><div class="status-name">Стокгольм</div><div class="status-sub">Сайт и инструменты</div></div>
             <div class="status-card"><div class="status-name">Москва</div><div class="status-sub">Медиа-сервер</div></div>
@@ -364,21 +384,54 @@
         (function () {
             var box = document.getElementById('statusWidget');
             if (!box) return;
+            function fmtPct(v) {
+                if (v === null || typeof v === 'undefined') return '—';
+                return v.toFixed(2).replace('.', ',') + '%';
+            }
+            function ago(ts) {
+                if (!ts) return '—';
+                var s = Math.max(0, Math.floor(Date.now() / 1000 - ts));
+                if (s < 60) return 'только что';
+                if (s < 3600) return Math.floor(s / 60) + ' мин назад';
+                return Math.floor(s / 3600) + ' ч назад';
+            }
             function render(data) {
                 var targets = data.targets || [];
                 if (!targets.length) return;
+                var online = targets.filter(function (t) { return t.online === true; }).length;
+                var latencies = targets.map(function (t) { return t.latencyMs; }).filter(function (v) { return v !== null && typeof v !== 'undefined'; });
+                var avg = latencies.length ? Math.round(latencies.reduce(function (a, b) { return a + b; }, 0) / latencies.length) : null;
+                var summary = document.getElementById('statusSummary');
+                if (summary) {
+                    summary.innerHTML =
+                        '<span><strong>' + online + ' из ' + targets.length + '</strong> серверов онлайн</span>' +
+                        (avg !== null ? '<span>Средняя задержка <strong>' + avg + ' мс</strong></span>' : '') +
+                        '<span>Проверка <strong>каждую минуту</strong></span>';
+                }
                 box.innerHTML = targets.map(function (t) {
                     var cls = t.online === true ? 'ok' : (t.online === false ? 'bad' : 'na');
                     var txt = t.online === true ? 'Работает' : (t.online === false ? 'Недоступен' : 'Проверка');
-                    var meta = [];
-                    if (t.latencyMs !== null && typeof t.latencyMs !== 'undefined') meta.push(t.latencyMs + ' мс');
-                    if (t.uptime && t.uptime.d30 !== null && typeof t.uptime.d30 !== 'undefined') {
-                        meta.push('аптайм 30д: ' + t.uptime.d30.toFixed(2).replace('.', ',') + '%');
-                    }
-                    return '<div class="status-card"><div class="status-top"><div><div class="status-name">' + t.name + '</div>' +
+                    var bars = (t.history || []).map(function (day) {
+                        var c = 'empty';
+                        if (day.ok !== null && typeof day.ok !== 'undefined') {
+                            c = day.ok >= 0.99 ? 'ok' : (day.ok <= 0.01 ? 'down' : 'warn');
+                        }
+                        var h = (day.ok === null || typeof day.ok === 'undefined') ? 35 : Math.max(22, Math.round(day.ok * 100));
+                        return '<span class="mini-bar ' + c + '" style="height:' + h + '%" title="' + day.date + ': ' + (day.ok === null || typeof day.ok === 'undefined' ? 'нет данных' : Math.round(day.ok * 100) + '%') + '"></span>';
+                    }).join('');
+                    return '<div class="status-card">' +
+                        '<div class="status-top"><div><div class="status-name">' + t.name + '</div>' +
                         '<div class="status-sub">' + t.subtitle + '</div></div>' +
                         '<span class="status-pill ' + cls + '"><span class="dot"></span>' + txt + '</span></div>' +
-                        '<div class="status-meta">' + meta.join(' · ') + '</div></div>';
+                        '<div class="status-big"><span class="status-uptime">' + fmtPct(t.uptime && t.uptime.d30) + '</span><span class="status-uptime-label">аптайм · 30 дней</span></div>' +
+                        '<div class="status-metrics">' +
+                        '<div class="status-metric"><span>Задержка</span><strong>' + (t.latencyMs !== null && typeof t.latencyMs !== 'undefined' ? t.latencyMs + ' мс' : '—') + '</strong></div>' +
+                        '<div class="status-metric"><span>Аптайм · 24 часа</span><strong>' + fmtPct(t.uptime && t.uptime.d1) + '</strong></div>' +
+                        '</div>' +
+                        '<div class="mini-bars">' + bars + '</div>' +
+                        '<div class="mini-legend"><span>30 дней назад</span><span>сегодня</span></div>' +
+                        '<div class="status-meta">Проверено ' + ago(t.lastCheck) + (t.code ? ' · HTTP ' + t.code : '') + '</div>' +
+                        '</div>';
                 }).join('');
             }
             fetch('https://media.thuderlight.space/api/status?ts=' + Date.now(), { cache: 'no-store' })
