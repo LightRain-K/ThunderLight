@@ -30,7 +30,7 @@
         .stat span { display: block; font-size: 0.74rem; color: var(--gray); }
         .stat strong { font-size: 1.02rem; color: var(--light); }
         .bars { display: flex; align-items: flex-end; gap: 3px; height: 44px; margin-top: 18px; }
-        .bar { flex: 1; min-width: 4px; height: 100%; border-radius: 3px; background: rgba(148,163,184,0.18); transition: transform 0.15s; }
+        .bar { flex: 1; min-width: 4px; height: 100%; border-radius: 3px; background: rgba(148,163,184,0.24); transition: transform 0.15s; }
         .bar:hover { transform: scaleY(1.08); }
         .bar.ok { background: #10b981; }
         .bar.warn { background: #f59e0b; }
@@ -154,6 +154,13 @@
                     '</div>' +
                     '<div class="bars">' + bars + '</div>' +
                     '<div class="bars-legend"><span>30 дней назад</span><span>сегодня</span></div>' +
+                    '<div class="meta-line">' + (function () {
+                        var dataDays = (t.history || []).filter(function (d) { return d.ok !== null && typeof d.ok !== 'undefined'; });
+                        if (dataDays.length && dataDays.length < 3) {
+                            return 'Наблюдение с ' + dataDays[0].date.split('-').reverse().join('.') + ' · история пополняется';
+                        }
+                        return 'История за 30 дней';
+                    })() + '</div>' +
                     '<div class="meta-line">Проверено ' + ago(t.lastCheck) + (t.code ? ' · HTTP ' + t.code : '') + ' · <a href="' + t.url + '" target="_blank" rel="noopener">' + t.url + '</a></div>' +
                     '</div>';
             }).join('');

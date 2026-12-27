@@ -82,12 +82,15 @@
         .status-metric { padding: 10px 12px; border-radius: 10px; background: rgba(2,6,23,0.45); border: 1px solid var(--border); }
         .status-metric span { display: block; font-size: 0.72rem; color: var(--gray); }
         .status-metric strong { font-size: 0.98rem; color: var(--light); }
-        .mini-bars { display: flex; align-items: flex-end; gap: 2px; height: 34px; }
-        .mini-bar { flex: 1; min-width: 3px; border-radius: 2px; background: rgba(148,163,184,0.18); }
-        .mini-bar.ok { background: #10b981; }
+        .mini-bars { display: flex; align-items: flex-end; gap: 3px; height: 42px; }
+        .mini-bar { flex: 1; min-width: 4px; height: 100%; border-radius: 3px; background: rgba(148,163,184,0.22); transition: transform 0.15s; }
+        .mini-bar:hover { transform: scaleY(1.06); }
+        .mini-bar.ok { background: linear-gradient(180deg, #34d399, #10b981); }
         .mini-bar.warn { background: #f59e0b; }
         .mini-bar.down { background: #ef4444; }
-        .mini-legend { display: flex; justify-content: space-between; color: var(--gray); font-size: 0.7rem; margin-top: -4px; }
+        .mini-bar.empty { background: rgba(148,163,184,0.22); }
+        .mini-legend { display: flex; justify-content: space-between; color: var(--gray); font-size: 0.72rem; }
+        .mini-note { color: var(--gray); font-size: 0.74rem; }
         .status-meta { color: var(--gray-light); font-size: 0.8rem; }
     </style>
 </head>
@@ -416,9 +419,11 @@
                         if (day.ok !== null && typeof day.ok !== 'undefined') {
                             c = day.ok >= 0.99 ? 'ok' : (day.ok <= 0.01 ? 'down' : 'warn');
                         }
-                        var h = (day.ok === null || typeof day.ok === 'undefined') ? 35 : Math.max(22, Math.round(day.ok * 100));
-                        return '<span class="mini-bar ' + c + '" style="height:' + h + '%" title="' + day.date + ': ' + (day.ok === null || typeof day.ok === 'undefined' ? 'нет данных' : Math.round(day.ok * 100) + '%') + '"></span>';
+                        return '<span class="mini-bar ' + c + '" title="' + day.date + ': ' + (day.ok === null || typeof day.ok === 'undefined' ? 'нет данных' : Math.round(day.ok * 100) + '%') + '"></span>';
                     }).join('');
+                    var dataDays = (t.history || []).filter(function (day) { return day.ok !== null && typeof day.ok !== 'undefined'; });
+                    var firstDay = dataDays.length ? dataDays[0].date.split('-').reverse().join('.') : null;
+                    var note = firstDay && dataDays.length < 3 ? 'Наблюдение с ' + firstDay + ' · история пополняется' : 'История за 30 дней';
                     return '<div class="status-card">' +
                         '<div class="status-top"><div><div class="status-name">' + t.name + '</div>' +
                         '<div class="status-sub">' + t.subtitle + '</div></div>' +
@@ -430,6 +435,7 @@
                         '</div>' +
                         '<div class="mini-bars">' + bars + '</div>' +
                         '<div class="mini-legend"><span>30 дней назад</span><span>сегодня</span></div>' +
+                        '<div class="mini-note">' + note + '</div>' +
                         '<div class="status-meta">Проверено ' + ago(t.lastCheck) + (t.code ? ' · HTTP ' + t.code : '') + '</div>' +
                         '</div>';
                 }).join('');
