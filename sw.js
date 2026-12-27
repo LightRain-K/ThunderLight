@@ -1,8 +1,9 @@
-var CACHE_NAME = 'thunderlight-v4';
+var CACHE_NAME = 'thunderlight-v5';
 var CORE_ASSETS = [
   '/',
   '/messenger.html',
   '/download/',
+  '/status.html',
   '/tools/',
   '/tools/tools.css',
   '/tools/tools.js',

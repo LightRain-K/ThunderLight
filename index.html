@@ -61,6 +61,17 @@
         }
         .cta h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); margin: 0 0 10px; }
         .cta p { color: var(--gray-light); margin: 0 0 22px; }
+        .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+        .status-card { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: var(--radius); background: rgba(15,23,42,0.7); border: 1px solid var(--border); }
+        .status-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .status-name { font-weight: 800; font-size: 1.05rem; }
+        .status-sub { color: var(--gray); font-size: 0.82rem; }
+        .status-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+        .status-pill.ok { background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+        .status-pill.bad { background: rgba(239,68,68,0.12); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+        .status-pill.na { background: rgba(148,163,184,0.12); color: var(--gray-light); border: 1px solid rgba(148,163,184,0.3); }
+        .status-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+        .status-meta { color: var(--gray-light); font-size: 0.82rem; margin-top: 4px; }
     </style>
 </head>
 <body>
@@ -75,6 +86,7 @@
                 <li><a href="/projects.html">Проекты</a></li>
                 <li><a href="/articles/">Academy</a></li>
                 <li><a href="/articles.html">Статьи</a></li>
+                <li><a href="/status.html">Статус</a></li>
                 <li><a href="/uav-project.html">БПЛА</a></li>
             </ul>
         </div>
@@ -234,6 +246,21 @@
         </div>
     </section>
 
+    <section class="section" id="status" style="padding-top:0;">
+        <div class="section-head center">
+            <span class="section-label"><i class="fa-solid fa-signal"></i> Статус</span>
+            <h2 class="section-title">Серверы онлайн</h2>
+            <p class="section-sub">Проверяем доступность каждую минуту — аптайм считается по реальным замерам.</p>
+        </div>
+        <div class="status-grid" id="statusWidget">
+            <div class="status-card"><div class="status-name">Стокгольм</div><div class="status-sub">Сайт и инструменты</div></div>
+            <div class="status-card"><div class="status-name">Москва</div><div class="status-sub">Медиа-сервер</div></div>
+        </div>
+        <div style="text-align:center;margin-top:18px;">
+            <a href="/status.html" class="more-link">Подробный статус и график <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+    </section>
+
     <section class="section" id="news" style="padding-top:0;">
         <div class="section-head center">
             <span class="section-label"><i class="fa-regular fa-newspaper"></i> Новости</span>
@@ -294,6 +321,7 @@
                     <li><a href="/projects.html">Все проекты</a></li>
                     <li><a href="/articles/">Academy</a></li>
                     <li><a href="/docs.html">Документация</a></li>
+                    <li><a href="/status.html">Статус серверов</a></li>
                 </ul>
             </div>
         </div>
@@ -330,6 +358,36 @@
                     box.style.display = 'block';
                 }
             } catch (e) { /* storage unavailable */ }
+        })();
+    </script>
+    <script>
+        (function () {
+            var box = document.getElementById('statusWidget');
+            if (!box) return;
+            function render(data) {
+                var targets = data.targets || [];
+                if (!targets.length) return;
+                box.innerHTML = targets.map(function (t) {
+                    var cls = t.online === true ? 'ok' : (t.online === false ? 'bad' : 'na');
+                    var txt = t.online === true ? 'Работает' : (t.online === false ? 'Недоступен' : 'Проверка');
+                    var meta = [];
+                    if (t.latencyMs !== null && typeof t.latencyMs !== 'undefined') meta.push(t.latencyMs + ' мс');
+                    if (t.uptime && t.uptime.d30 !== null && typeof t.uptime.d30 !== 'undefined') {
+                        meta.push('аптайм 30д: ' + t.uptime.d30.toFixed(2).replace('.', ',') + '%');
+                    }
+                    return '<div class="status-card"><div class="status-top"><div><div class="status-name">' + t.name + '</div>' +
+                        '<div class="status-sub">' + t.subtitle + '</div></div>' +
+                        '<span class="status-pill ' + cls + '"><span class="dot"></span>' + txt + '</span></div>' +
+                        '<div class="status-meta">' + meta.join(' · ') + '</div></div>';
+                }).join('');
+            }
+            fetch('https://media.thuderlight.space/api/status?ts=' + Date.now(), { cache: 'no-store' })
+                .then(function (response) { if (!response.ok) throw new Error('HTTP ' + response.status); return response.json(); })
+                .then(render)
+                .catch(function () {
+                    box.innerHTML = '<div class="status-card"><div class="status-name">Статус недоступен</div>' +
+                        '<div class="status-meta">Данные появятся, когда мониторинг начнёт отдавать статистику.</div></div>';
+                });
         })();
     </script>
 </body>

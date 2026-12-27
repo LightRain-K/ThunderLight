@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Статус серверов — ThunderLight</title>
+    <meta name="description" content="Статус и аптайм серверов ThunderLight: Стокгольм (сайт и инструменты) и Москва (медиа-сервер).">
+    <link rel="icon" type="image/x-icon" href="/logocircle.ico">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="stylesheet" href="/tools/tools.css">
+    <style>
+        .overall { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-radius: 14px; margin-bottom: 22px; font-weight: 700; }
+        .overall.ok { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: #6ee7b7; }
+        .overall.bad { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.35); color: #fca5a5; }
+        .overall.checking { background: rgba(148,163,184,0.1); border: 1px solid rgba(148,163,184,0.3); color: var(--gray-light); }
+        .pulse { width: 10px; height: 10px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 0 currentColor; animation: pulse 1.8s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(110,231,183,0.6); } 70% { box-shadow: 0 0 0 10px rgba(110,231,183,0); } 100% { box-shadow: 0 0 0 0 rgba(110,231,183,0); } }
+        .server-list { display: grid; gap: 16px; }
+        .server-card { padding: 22px; border-radius: var(--radius); background: rgba(15,23,42,0.7); border: 1px solid var(--border); }
+        .server-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+        .server-name { font-size: 1.15rem; font-weight: 800; }
+        .server-sub { color: var(--gray); font-size: 0.86rem; margin-top: 2px; }
+        .badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+        .badge.ok { background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+        .badge.bad { background: rgba(239,68,68,0.12); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+        .badge.na { background: rgba(148,163,184,0.12); color: var(--gray-light); border: 1px solid rgba(148,163,184,0.3); }
+        .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-top: 16px; }
+        .stat { padding: 12px 14px; border-radius: 10px; background: rgba(2,6,23,0.45); border: 1px solid var(--border); }
+        .stat span { display: block; font-size: 0.74rem; color: var(--gray); }
+        .stat strong { font-size: 1.02rem; color: var(--light); }
+        .bars { display: flex; align-items: flex-end; gap: 3px; height: 44px; margin-top: 18px; }
+        .bar { flex: 1; min-width: 4px; border-radius: 3px; background: rgba(148,163,184,0.18); transition: transform 0.15s; }
+        .bar:hover { transform: scaleY(1.08); }
+        .bar.ok { background: #10b981; }
+        .bar.warn { background: #f59e0b; }
+        .bar.down { background: #ef4444; }
+        .bar.empty { background: rgba(148,163,184,0.18); }
+        .bars-legend { display: flex; justify-content: space-between; color: var(--gray); font-size: 0.74rem; margin-top: 6px; }
+        .meta-line { color: var(--gray); font-size: 0.8rem; margin-top: 12px; }
+        .error-box { padding: 20px; border-radius: 12px; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+    </style>
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="nav-content">
+            <a href="/" class="nav-logo"><span class="nav-logo-icon">⚡</span> ThunderLight</a>
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Меню">☰</button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="/">Главная</a></li>
+                <li><a href="/tools/">Инструменты</a></li>
+                <li><a href="/projects.html">Проекты</a></li>
+                <li><a href="/articles/">Academy</a></li>
+                <li><a href="/articles.html">Статьи</a></li>
+                <li><a href="/status.html" class="active">Статус</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="wrap">
+        <div class="page-head">
+            <div class="breadcrumbs"><a href="/">Главная</a> / Статус серверов</div>
+            <h1>Статус серверов</h1>
+            <p>Проверка доступности серверов ThunderLight каждую минуту. Данные обновляются автоматически.</p>
+        </div>
+
+        <div id="overall" class="overall checking"><span>Загружаем данные...</span></div>
+        <div class="server-list" id="servers"></div>
+        <p class="meta-line" id="updatedLine"></p>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-col footer-brand">
+                <a href="/" class="nav-logo"><span class="nav-logo-icon">⚡</span> ThunderLight</a>
+                <p>Открытая экосистема инженерных проектов и инструментов.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Инструменты</h4>
+                <ul>
+                    <li><a href="/tools/">Все инструменты</a></li>
+                    <li><a href="/tools/image.html">Изображения</a></li>
+                    <li><a href="/tools/pdf.html">PDF</a></li>
+                    <li><a href="/tools/units.html">Конвертер единиц</a></li>
+                    <li><a href="/tools/qr.html">QR-генератор</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Проекты и обучение</h4>
+                <ul>
+                    <li><a href="/uav-project.html">БПЛА «Стрижик»</a></li>
+                    <li><a href="https://github.com/LightRain-K/ThunderCam" target="_blank" rel="noopener">ThunderCam</a></li>
+                    <li><a href="/projects.html">Все проекты</a></li>
+                    <li><a href="/articles/">Academy</a></li>
+                    <li><a href="/docs.html">Документация</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 ThunderLight. Открытый исходный код.</span>
+            <span><a href="https://t.me/thunderlight_online" target="_blank" rel="noopener">Telegram</a> · <a href="https://github.com/LightRain-K" target="_blank" rel="noopener">GitHub</a></span>
+        </div>
+    </footer>
+
+    <script src="/tools/tools.js"></script>
+    <script>
+        function $(id) { return document.getElementById(id); }
+
+        function fmtUptime(v) {
+            if (v === null || typeof v === 'undefined') return '—';
+            return v.toFixed(2).replace('.', ',') + '%';
+        }
+
+        function ago(ts) {
+            if (!ts) return '—';
+            var seconds = Math.max(0, Math.floor(Date.now() / 1000 - ts));
+            if (seconds < 60) return seconds + ' сек назад';
+            if (seconds < 3600) return Math.floor(seconds / 60) + ' мин назад';
+            if (seconds < 86400) return Math.floor(seconds / 3600) + ' ч назад';
+            return Math.floor(seconds / 86400) + ' дн назад';
+        }
+
+        function normalizeError(error) {
+            return error && error.message ? error.message : String(error);
+        }
+
+        function render(data) {
+            var targets = data.targets || [];
+            var allOk = targets.length > 0 && targets.every(function (t) { return t.online === true; });
+            var anyDown = targets.some(function (t) { return t.online === false; });
+            var overall = $('overall');
+            overall.className = 'overall ' + (allOk ? 'ok' : (anyDown ? 'bad' : 'checking'));
+            overall.innerHTML = '<span class="pulse"></span><span>' +
+                (allOk ? 'Все системы работают' : (anyDown ? 'Есть недоступные серверы' : 'Нет данных')) + '</span>';
+
+            $('servers').innerHTML = targets.map(function (t) {
+                var stateClass = t.online === true ? 'ok' : (t.online === false ? 'bad' : 'na');
+                var stateText = t.online === true ? 'Работает' : (t.online === false ? 'Недоступен' : 'Нет данных');
+                var bars = (t.history || []).map(function (day) {
+                    var cls = 'empty';
+                    if (day.ok !== null && typeof day.ok !== 'undefined') {
+                        cls = day.ok >= 0.99 ? 'ok' : (day.ok <= 0.01 ? 'down' : 'warn');
+                    }
+                    return '<span class="bar ' + cls + '" title="' + day.date + ': ' + (day.ok === null ? 'нет данных' : Math.round(day.ok * 100) + '%') + '"></span>';
+                }).join('');
+                return '<div class="server-card">' +
+                    '<div class="server-head"><div><div class="server-name">' + t.name + '</div><div class="server-sub">' + t.subtitle + '</div></div>' +
+                    '<span class="badge ' + stateClass + '"><span class="dot"></span>' + stateText + '</span></div>' +
+                    '<div class="stats">' +
+                    '<div class="stat"><span>Аптайм 24 ч</span><strong>' + fmtUptime(t.uptime && t.uptime.d1) + '</strong></div>' +
+                    '<div class="stat"><span>Аптайм 7 дней</span><strong>' + fmtUptime(t.uptime && t.uptime.d7) + '</strong></div>' +
+                    '<div class="stat"><span>Аптайм 30 дней</span><strong>' + fmtUptime(t.uptime && t.uptime.d30) + '</strong></div>' +
+                    '<div class="stat"><span>Задержка</span><strong>' + (t.latencyMs !== null && typeof t.latencyMs !== 'undefined' ? t.latencyMs + ' мс' : '—') + '</strong></div>' +
+                    '</div>' +
+                    '<div class="bars">' + bars + '</div>' +
+                    '<div class="bars-legend"><span>30 дней назад</span><span>сегодня</span></div>' +
+                    '<div class="meta-line">Проверено ' + ago(t.lastCheck) + (t.code ? ' · HTTP ' + t.code : '') + ' · <a href="' + t.url + '" target="_blank" rel="noopener">' + t.url + '</a></div>' +
+                    '</div>';
+            }).join('');
+
+            $('updatedLine').textContent = 'Обновлено: ' + new Date(data.updatedAt * 1000).toLocaleString('ru-RU');
+        }
+
+        function load() {
+            fetch('https://media.thuderlight.space/api/status?ts=' + Date.now(), { cache: 'no-store' })
+                .then(function (response) {
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    return response.json();
+                })
+                .then(function (data) { render(data); })
+                .catch(function (error) {
+                    var overall = $('overall');
+                    overall.className = 'overall bad';
+                    overall.innerHTML = '<span class="pulse"></span><span>Не удалось получить данные о статусе</span>';
+                    $('servers').innerHTML = '<div class="error-box">Сервис статуса недоступен: ' + normalizeError(error) + '. Попробуйте обновить страницу позже.</div>';
+                });
+        }
+
+        load();
+        setInterval(load, 60000);
+    </script>
+</body>
+</html>
