@@ -94,18 +94,15 @@
         .status-meta { color: var(--gray-light); font-size: 0.8rem; }
         #newYearSnow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
         .newyear-line { margin: 0 0 18px; color: #fcd34d; font-weight: 700; font-size: 0.95rem; }
-        .ny-garland { position: absolute; top: 0; left: 0; right: 0; height: 70px; pointer-events: none; }
+        .ny-garland { position: absolute; top: 0; left: 0; right: 0; height: 92px; pointer-events: none; }
         .ny-garland svg { width: 100%; height: 100%; display: block; }
         .bulb { animation: nyTwinkle 1.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
         @keyframes nyTwinkle { from { opacity: 0.55; } to { opacity: 1; } }
         .bulb.b2 { animation-delay: .35s; } .bulb.b3 { animation-delay: .7s; } .bulb.b4 { animation-delay: 1.05s; }
         .ny-tree { position: absolute; bottom: 8px; width: 92px; pointer-events: none; opacity: 0.95; }
         .ny-tree.left { left: 14px; } .ny-tree.right { right: 14px; width: 74px; }
-        .ny-snowbank { position: absolute; left: 0; right: 0; bottom: 0; height: 38px; pointer-events: none;
-            background:
-                radial-gradient(ellipse 42% 100% at 12% 115%, rgba(255,255,255,0.95) 62%, transparent 72%),
-                radial-gradient(ellipse 36% 100% at 48% 118%, rgba(255,255,255,0.9) 62%, transparent 72%),
-                radial-gradient(ellipse 44% 100% at 84% 115%, rgba(255,255,255,0.95) 62%, transparent 72%); }
+        .ny-snowbank { position: absolute; left: 0; right: 0; bottom: 0; height: 52px; pointer-events: none; }
+        .ny-snowbank svg { width: 100%; height: 100%; display: block; }
         @media (prefers-reduced-motion: reduce) { .bulb { animation: none; } }
         @media (max-width: 700px) { .ny-tree { display: none; } .ny-garland { height: 48px; } }
     </style>
@@ -131,12 +128,12 @@
 
     <header class="hero">
         <div class="ny-garland" aria-hidden="true">
-            <svg viewBox="0 0 1200 80" preserveAspectRatio="xMidYMin slice">
-                <path d="M-10 6 Q 150 56 300 14 T 600 14 T 900 14 T 1210 8" fill="none" stroke="#15803d" stroke-width="3"/>
-                <circle class="bulb b1" cx="60" cy="24" r="6" fill="#f87171"/><circle class="bulb b2" cx="135" cy="38" r="6" fill="#facc15"/><circle class="bulb b3" cx="210" cy="42" r="6" fill="#38bdf8"/><circle class="bulb b4" cx="285" cy="28" r="6" fill="#4ade80"/>
-                <circle class="bulb b2" cx="360" cy="18" r="6" fill="#f472b6"/><circle class="bulb b3" cx="435" cy="30" r="6" fill="#facc15"/><circle class="bulb b4" cx="510" cy="40" r="6" fill="#f87171"/><circle class="bulb b1" cx="585" cy="36" r="6" fill="#38bdf8"/>
-                <circle class="bulb b3" cx="660" cy="24" r="6" fill="#4ade80"/><circle class="bulb b4" cx="735" cy="34" r="6" fill="#f472b6"/><circle class="bulb b1" cx="810" cy="42" r="6" fill="#facc15"/><circle class="bulb b2" cx="885" cy="32" r="6" fill="#f87171"/>
-                <circle class="bulb b4" cx="960" cy="20" r="6" fill="#38bdf8"/><circle class="bulb b1" cx="1035" cy="30" r="6" fill="#4ade80"/><circle class="bulb b2" cx="1110" cy="38" r="6" fill="#f472b6"/><circle class="bulb b3" cx="1170" cy="26" r="6" fill="#facc15"/>
+            <svg viewBox="0 0 1200 80" preserveAspectRatio="xMidYMin meet">
+                <path d="M-220 20 Q 30 68 300 30 T 600 30 T 900 30 T 1420 24" fill="none" stroke="#15803d" stroke-width="3"/>
+                <circle class="bulb b1" cx="60" cy="38" r="6" fill="#f87171"/><circle class="bulb b2" cx="135" cy="52" r="6" fill="#facc15"/><circle class="bulb b3" cx="210" cy="56" r="6" fill="#38bdf8"/><circle class="bulb b4" cx="285" cy="42" r="6" fill="#4ade80"/>
+                <circle class="bulb b2" cx="360" cy="34" r="6" fill="#f472b6"/><circle class="bulb b3" cx="435" cy="46" r="6" fill="#facc15"/><circle class="bulb b4" cx="510" cy="56" r="6" fill="#f87171"/><circle class="bulb b1" cx="585" cy="52" r="6" fill="#38bdf8"/>
+                <circle class="bulb b3" cx="660" cy="40" r="6" fill="#4ade80"/><circle class="bulb b4" cx="735" cy="50" r="6" fill="#f472b6"/><circle class="bulb b1" cx="810" cy="56" r="6" fill="#facc15"/><circle class="bulb b2" cx="885" cy="46" r="6" fill="#f87171"/>
+                <circle class="bulb b4" cx="960" cy="36" r="6" fill="#38bdf8"/><circle class="bulb b1" cx="1035" cy="46" r="6" fill="#4ade80"/><circle class="bulb b2" cx="1110" cy="54" r="6" fill="#f472b6"/><circle class="bulb b3" cx="1170" cy="42" r="6" fill="#facc15"/>
             </svg>
         </div>
         <div class="ny-tree left" aria-hidden="true">
@@ -159,7 +156,12 @@
                 <circle cx="58" cy="50" r="4" fill="#38bdf8"/><circle cx="42" cy="66" r="4" fill="#facc15"/><circle cx="62" cy="84" r="4" fill="#f472b6"/><circle cx="38" cy="96" r="4" fill="#f87171"/>
             </svg>
         </div>
-        <div class="ny-snowbank" aria-hidden="true"></div>
+        <div class="ny-snowbank" aria-hidden="true">
+            <svg viewBox="0 0 1200 60" preserveAspectRatio="none">
+                <path d="M0 60 L0 40 Q 140 18 300 34 T 600 28 T 900 38 T 1200 26 L1200 60 Z" fill="#ffffff" opacity="0.55"/>
+                <path d="M0 60 L0 48 Q 180 30 360 44 T 720 42 T 1200 38 L1200 60 Z" fill="#ffffff" opacity="0.95"/>
+            </svg>
+        </div>
         <span class="hero-badge"><i class="fa-solid fa-bolt"></i> Открытая экосистема</span>
         <p class="newyear-line">🎄 С наступающим Новым годом! Спасибо, что вы с нами</p>
         <h1>Проекты и инструменты,<br><span class="hero-gradient">которые работают в браузере</span></h1>
