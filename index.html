@@ -127,15 +127,7 @@
     </nav>
 
     <header class="hero">
-        <div class="ny-garland" aria-hidden="true">
-            <svg viewBox="0 0 1200 80" preserveAspectRatio="xMidYMin meet">
-                <path d="M-220 20 Q 30 68 300 30 T 600 30 T 900 30 T 1420 24" fill="none" stroke="#15803d" stroke-width="3"/>
-                <circle class="bulb b1" cx="60" cy="38" r="6" fill="#f87171"/><circle class="bulb b2" cx="135" cy="52" r="6" fill="#facc15"/><circle class="bulb b3" cx="210" cy="56" r="6" fill="#38bdf8"/><circle class="bulb b4" cx="285" cy="42" r="6" fill="#4ade80"/>
-                <circle class="bulb b2" cx="360" cy="34" r="6" fill="#f472b6"/><circle class="bulb b3" cx="435" cy="46" r="6" fill="#facc15"/><circle class="bulb b4" cx="510" cy="56" r="6" fill="#f87171"/><circle class="bulb b1" cx="585" cy="52" r="6" fill="#38bdf8"/>
-                <circle class="bulb b3" cx="660" cy="40" r="6" fill="#4ade80"/><circle class="bulb b4" cx="735" cy="50" r="6" fill="#f472b6"/><circle class="bulb b1" cx="810" cy="56" r="6" fill="#facc15"/><circle class="bulb b2" cx="885" cy="46" r="6" fill="#f87171"/>
-                <circle class="bulb b4" cx="960" cy="36" r="6" fill="#38bdf8"/><circle class="bulb b1" cx="1035" cy="46" r="6" fill="#4ade80"/><circle class="bulb b2" cx="1110" cy="54" r="6" fill="#f472b6"/><circle class="bulb b3" cx="1170" cy="42" r="6" fill="#facc15"/>
-            </svg>
-        </div>
+        <div class="ny-garland" aria-hidden="true"><svg id="nyGarlandSvg" viewBox="0 0 1200 90" preserveAspectRatio="none"></svg></div>
         <div class="ny-tree left" aria-hidden="true">
             <svg viewBox="0 0 100 140">
                 <polygon points="50,2 56,14 69,14 59,22 62,35 50,27 38,35 41,22 31,14 44,14" fill="#facc15"/>
@@ -549,6 +541,63 @@
             window.addEventListener('resize', init);
             init();
             requestAnimationFrame(frame);
+        })();
+    </script>
+<script>
+        (function () {
+            var svg = document.getElementById('nyGarlandSvg');
+            var hero = document.querySelector('.hero');
+            if (!svg || !hero) return;
+            var COLORS = ['#f87171', '#facc15', '#38bdf8', '#4ade80', '#f472b6'];
+            var NS = 'http://www.w3.org/2000/svg';
+            function el(name, attrs) {
+                var node = document.createElementNS(NS, name);
+                for (var k in attrs) node.setAttribute(k, attrs[k]);
+                return node;
+            }
+            function build() {
+                var w = hero.clientWidth || window.innerWidth;
+                var h = 92;
+                svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+                while (svg.firstChild) svg.removeChild(svg.firstChild);
+                var step = 260;
+                var sag = 44;
+                var topY = 4;
+                var bulbIndex = 0;
+                var ts = [0.14, 0.32, 0.5, 0.68, 0.86];
+                for (var x1 = -40; x1 < w + 40; x1 += step) {
+                    var x2 = x1 + step;
+                    var midX = (x1 + x2) / 2;
+                    var midY = topY + sag * 2;
+                    svg.appendChild(el('path', {
+                        d: 'M ' + x1 + ' ' + topY + ' Q ' + midX + ' ' + midY + ' ' + x2 + ' ' + topY,
+                        fill: 'none', stroke: '#15803d', 'stroke-width': '3'
+                    }));
+                    ts.forEach(function (t) {
+                        var u = 1 - t;
+                        var px = u * u * x1 + 2 * u * t * midX + t * t * x2;
+                        var py = u * u * topY + 2 * u * t * midY + t * t * topY;
+                        svg.appendChild(el('line', {
+                            x1: px.toFixed(1), y1: py.toFixed(1),
+                            x2: px.toFixed(1), y2: (py + 7).toFixed(1),
+                            stroke: '#14532d', 'stroke-width': '2'
+                        }));
+                        var bulb = el('circle', {
+                            cx: px.toFixed(1), cy: (py + 13).toFixed(1), r: '5.5',
+                            fill: COLORS[bulbIndex % COLORS.length],
+                            'class': 'bulb b' + (bulbIndex % 4 + 1)
+                        });
+                        svg.appendChild(bulb);
+                        bulbIndex++;
+                    });
+                }
+            }
+            var resizeTimer = null;
+            window.addEventListener('resize', function () {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(build, 150);
+            });
+            build();
         })();
     </script>
 </body>
